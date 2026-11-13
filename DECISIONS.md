@@ -15,8 +15,8 @@ call is made: which tool, how big the input is, which provider and model, how lo
 
 ## Target (decided with the student)
 `tool_wall_latency_ms` turned into 3 classes: fast < 100 ms, medium 100 to 1000 ms, slow > 1000 ms.
-Rows with a missing latency are dropped (605 of 432,510).
-Measured class shares: fast 37.1%, slow 32.0%, medium 30.9%, so the classes are fairly balanced.
+Rows with a missing latency are dropped (548 after removing repeated calls).
+Measured class shares after cleaning: fast 36.4%, medium 31.3%, slow 32.3%, so the classes are balanced and the majority baseline is 36.4%.
 
 ## Things found in the data that shape the design
 - 85 distinct tool names; the top ones are exec_command, Bash, write_stdin, Read, apply_patch.
@@ -38,3 +38,11 @@ Only use what is known when the call is issued.
 3. Apps: Streamlit `main.py` and FastAPI (space theme from branch `space-agent-theme` of project 1).
 4. Presentation: 8 to 10 slides, 10 minutes.
 5. README, tests, Git (one branch per member, at least 15 commits).
+
+## Cleaning decisions (checked in Notebook 01)
+- 10,186 `tool_call_id`s appear more than once (23,640 rows, mostly the same call copied into another session). We keep the **earliest** copy, by time then round id, using no latency information. 13,454 rows removed, 419,056 left.
+  The replayed copy usually has 0 ms (latest copy 0 ms in 3,887 cases, earliest copy in 2).
+- `calls_in_round` is counted before the removal; the gap to the previous call is computed after it but before dropping calls without latency.
+- 548 calls without latency are dropped: 418,508 rows, 21 columns.
+- Zero latencies (8,197 rows, 2.0%) are kept as `fast`; the old `shell` tool is 83.1% zeros and was probably not timed. Stated as a limitation.
+- Fixed waits are visible (about 5.0 s for `write_stdin`, about 1.16 s for `exec_command`): per-tool results are reported in Notebook 02.

@@ -40,3 +40,50 @@ def load_tool_calls(path=DB_PATH):
     """
     with connect(path) as con:
         return con.execute(query).df()
+
+
+# ---------------------------------------------------------------- modelling
+CATEGORICAL = ["tool_name", "provider", "model"]
+NUMERIC = ["tool_index", "calls_in_round", "round_index", "input_chars", "input_tokens_total", "prefix_tokens",
+           "newly_append_tokens", "output_tokens", "reasoning_tokens", "cache_read_tokens",
+           "seconds_since_prev_call", "hour", "weekday"]
+FEATURES = CATEGORICAL + NUMERIC
+HEAVY_TAIL = ["input_chars", "input_tokens_total", "prefix_tokens", "newly_append_tokens", "output_tokens",
+              "reasoning_tokens", "cache_read_tokens", "seconds_since_prev_call", "round_index"]
+MODEL_FILES = {
+    "Logistic Regression": "logistic_regression.joblib",
+    "Random Forest": "random_forest.joblib",
+    "Gradient Boosting": "gradient_boosting.joblib",
+}
+
+
+def load_clean(path=CLEAN_PATH):
+    """The cleaned tool-call table written by Notebook 01."""
+    return pd.read_csv(path)
+
+
+def build_preprocessor(scale=False):
+    """Turns the raw columns into numbers, inside the pipeline (so it is fitted on training rows only).
+
+    scale=True is for the linear model: heavy-tailed counts go through log1p, then everything is standardised.
+    Rare tools and models are grouped into one 'infrequent' column. The first call of a session has no gap,
+    so that gap is filled with the training median and flagged with an extra column.
+    """
+    import numpy as np
+    from sklearn.compose import ColumnTransformer
+    from sklearn.impute import SimpleImputer
+    from sklearn.pipeline import Pipeline
+    from sklearn.preprocessing import FunctionTransformer, OneHotEncoder, StandardScaler
+
+    cat = OneHotEncoder(handle_unknown="infrequent_if_exist", min_frequency=200, sparse_output=False)
+    steps = [("impute", SimpleImputer(strategy="median", add_indicator=True))]
+    heavy_steps = [("impute", SimpleImputer(strategy="median", add_indicator=True))]
+    if scale:
+        heavy_steps += [("log", FunctionTransformer(np.log1p, validate=False)), ("scale", StandardScaler())]
+        steps += [("scale", StandardScaler())]
+    plain_numeric = [c for c in NUMERIC if c not in HEAVY_TAIL]
+    return ColumnTransformer([
+        ("cat", cat, CATEGORICAL),
+        ("heavy", Pipeline(heavy_steps), HEAVY_TAIL),
+        ("plain", Pipeline(steps), plain_numeric),
+    ])
