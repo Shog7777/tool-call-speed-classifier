@@ -1,0 +1,56 @@
+{
+  "features": [
+    "tool_name",
+    "prev_tool_name",
+    "provider",
+    "model",
+    "tool_index",
+    "calls_in_round",
+    "round_index",
+    "input_chars",
+    "input_tokens_total",
+    "prefix_tokens",
+    "newly_append_tokens",
+    "output_tokens",
+    "reasoning_tokens",
+    "cache_read_tokens",
+    "seconds_since_prev_call",
+    "hour",
+    "weekday",
+    "last_done_latency_ms",
+    "secs_since_last_done",
+    "median_last5_done_ms",
+    "n_done_before"
+  ],
+  "categorical": [
+    "tool_name",
+    "prev_tool_name",
+    "provider",
+    "model"
+  ],
+  "numeric": [
+    "tool_index",
+    "calls_in_round",
+    "round_index",
+    "input_chars",
+    "input_tokens_total",
+    "prefix_tokens",
+    "newly_append_tokens",
+    "output_tokens",
+    "reasoning_tokens",
+    "cache_read_tokens",
+    "seconds_since_prev_call",
+    "hour",
+    "weekday",
+    "last_done_latency_ms",
+    "secs_since_last_done",
+    "median_last5_done_ms",
+    "n_done_before"
+  ],
+  "classes": [
+    "fast",
+    "medium",
+    "slow"
+  ],
+  "best_model": "Gradient Boosting"
+}

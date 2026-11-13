@@ -46,3 +46,11 @@ Only use what is known when the call is issued.
 - 548 calls without latency are dropped: 418,508 rows, 21 columns.
 - Zero latencies (8,197 rows, 2.0%) are kept as `fast`; the old `shell` tool is 83.1% zeros and was probably not timed. Stated as a limitation.
 - Fixed waits are visible (about 5.0 s for `write_stdin`, about 1.16 s for `exec_command`): per-tool results are reported in Notebook 02.
+
+## Modelling decisions (Notebook 02, all numbers from its outputs)
+- Inputs (21): tool name, previous tool, provider, model, 13 numbers (position in session, token and size counts, gaps, hour, weekday) and four numeric "recent speed" values built only from calls that had finished strictly before the call was issued.
+- Splits: 80/20 by session (seed 42) for the main test; grouped 5-fold CV inside the training sessions; a user-held-out 5-fold check; a time-ordered check (earliest 80% of sessions train, latest 20% test).
+- Models: Logistic Regression, Random Forest, Gradient Boosting (HistGradientBoostingClassifier, so that 330,000 rows fit in minutes). Baselines: majority class and tool name only.
+- Result: Gradient Boosting, accuracy 0.699, macro F1 0.698 (95% CI 0.667 to 0.731); tool-name-only 0.546; gain +0.152 (CI +0.129 to +0.183). Unseen users: 0.663. Time-ordered: 0.696.
+- Recent-speed inputs are the largest block (removing them: -0.083). Hour and weekday add nothing measurable and are kept only because removing them changes nothing important.
+- Saved models are the ones trained on the training sessions (the ones that were evaluated), so the saved results can be recomputed exactly (tests/test_project.py does it).

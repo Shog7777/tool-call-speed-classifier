@@ -43,13 +43,15 @@ def load_tool_calls(path=DB_PATH):
 
 
 # ---------------------------------------------------------------- modelling
-CATEGORICAL = ["tool_name", "provider", "model"]
+RECENT_SPEED = ["last_done_latency_ms", "secs_since_last_done", "median_last5_done_ms", "n_done_before"]
+CATEGORICAL = ["tool_name", "prev_tool_name", "provider", "model"]
 NUMERIC = ["tool_index", "calls_in_round", "round_index", "input_chars", "input_tokens_total", "prefix_tokens",
            "newly_append_tokens", "output_tokens", "reasoning_tokens", "cache_read_tokens",
-           "seconds_since_prev_call", "hour", "weekday"]
+           "seconds_since_prev_call", "hour", "weekday"] + RECENT_SPEED
 FEATURES = CATEGORICAL + NUMERIC
 HEAVY_TAIL = ["input_chars", "input_tokens_total", "prefix_tokens", "newly_append_tokens", "output_tokens",
-              "reasoning_tokens", "cache_read_tokens", "seconds_since_prev_call", "round_index"]
+              "reasoning_tokens", "cache_read_tokens", "seconds_since_prev_call", "round_index",
+              "last_done_latency_ms", "secs_since_last_done", "median_last5_done_ms", "n_done_before"]
 MODEL_FILES = {
     "Logistic Regression": "logistic_regression.joblib",
     "Random Forest": "random_forest.joblib",
@@ -87,3 +89,51 @@ def build_preprocessor(scale=False):
         ("heavy", Pipeline(heavy_steps), HEAVY_TAIL),
         ("plain", Pipeline(steps), plain_numeric),
     ])
+
+
+def add_recent_speed(calls):
+    """Adds what a monitor would already know when each call is issued: what happened just before it in the same session.
+
+    `calls` needs the columns session_id, emitted_at, tool_name and tool_wall_latency_ms (NaN allowed), and must be
+    sorted by session_id, emitted_at, round_index, tool_index. A call counts as finished only if it finished
+    strictly before the current call was issued (emitted_at + latency < emitted_at of the current call), so the
+    current call's own latency can never leak in. New columns:
+      prev_tool_name        tool of the call issued just before ('none' for the first call of a session)
+      last_done_latency_ms  latency of the most recently finished call
+      secs_since_last_done  seconds between that call finishing and the current call being issued
+      median_last5_done_ms  median latency of the last 5 finished calls
+      n_done_before         how many calls of the session had finished
+    """
+    import numpy as np
+
+    out = calls.copy()
+    n = len(out)
+    last_lat = np.full(n, np.nan)
+    since = np.full(n, np.nan)
+    med5 = np.full(n, np.nan)
+    n_done = np.zeros(n)
+    prev_tool = np.full(n, "none", dtype=object)
+    emitted = out["emitted_at"].values.astype("datetime64[ns]").astype("int64")
+    latency = out["tool_wall_latency_ms"].astype("float64").values
+    tools = out["tool_name"].values
+    for _, idx in out.groupby("session_id").indices.items():
+        e, lat = emitted[idx], latency[idx]
+        known = np.where(~np.isnan(lat))[0]
+        done_at = e + np.nan_to_num(lat).astype("int64") * 1_000_000     # exact integer nanoseconds, no float rounding
+        # finished-first order; calls that finish in the same instant keep the order in which they were issued
+        order = known[np.lexsort((known, done_at[known]))]
+        done_sorted, lat_sorted = done_at[order], lat[order]
+        count = np.searchsorted(done_sorted, e, side="left")     # finished strictly before each call was issued
+        n_done[idx] = count
+        for k in np.where(count > 0)[0]:
+            c = count[k]
+            last_lat[idx[k]] = lat_sorted[c - 1]
+            since[idx[k]] = (e[k] - done_sorted[c - 1]) / 1e9
+            med5[idx[k]] = np.median(lat_sorted[max(0, c - 5):c])
+        prev_tool[idx[1:]] = tools[idx[:-1]]
+    out["prev_tool_name"] = prev_tool
+    out["last_done_latency_ms"] = last_lat
+    out["secs_since_last_done"] = since
+    out["median_last5_done_ms"] = med5
+    out["n_done_before"] = n_done
+    return out

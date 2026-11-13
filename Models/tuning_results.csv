@@ -1,0 +1,4 @@
+Model,Best parameters,CV macro F1,default CV macro F1
+Logistic Regression,{'C': 1.0},0.629662383150543,0.629662383150543
+Random Forest,"{'max_depth': None, 'min_samples_leaf': 5}",0.714551029063813,0.7009857281206245
+Gradient Boosting,"{'learning_rate': 0.05, 'max_leaf_nodes': 63}",0.7221652103218533,0.7194392851768922
