@@ -1,0 +1,10 @@
+line-length = 120
+extend-exclude = [".venv"]
+
+[lint]
+select = ["E", "F", "W", "I"]
+ignore = ["E501"]
+
+[lint.per-file-ignores]
+"Notebooks/*.ipynb" = ["E402", "I001"]
+"tests/*" = ["E402"]
