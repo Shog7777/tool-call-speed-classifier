@@ -1,0 +1,40 @@
+# Project 2: AI Agent Tool-Call Speed Classifier
+
+Second course project, same rules as the NASA regression brief, but a **classification** task.
+
+## Idea
+Predict how fast a coding agent's tool call will run (fast, medium or slow) from what is known when the
+call is made: which tool, how big the input is, which provider and model, how long the context already is.
+
+## Data (checked, not assumed)
+- SyFI TraceLab, release **v0.0.1**, `syfi_coding_trace.duckdb` (95 MB), repository uw-syfi/TraceLab, licence **Apache-2.0**.
+- SHA-256 verified against the release notes (97715265...f15619).
+- Tables: `rounds` 357,161 | `tool_calls` 432,510 | `timing_events` 1,496,416.
+- 4,265 sessions, 43 pseudonymous users. Providers: Claude 140,338 rounds, Codex 216,823 rounds.
+- The raw .duckdb is not committed (too large). Download command is in the README.
+
+## Target (decided with the student)
+`tool_wall_latency_ms` turned into 3 classes: fast < 100 ms, medium 100 to 1000 ms, slow > 1000 ms.
+Rows with a missing latency are dropped (605 of 432,510).
+Measured class shares: fast 37.1%, slow 32.0%, medium 30.9%, so the classes are fairly balanced.
+
+## Things found in the data that shape the design
+- 85 distinct tool names; the top ones are exec_command, Bash, write_stdin, Read, apply_patch.
+- `write_stdin` has a median latency of about 5 s: in v0.0.1 it is a continuation of a running command, not a separate tool.
+  Decide in EDA whether to keep, merge or separate it, and say why.
+- `tool_internal_latency_ms` is missing for 172,564 rows (40%).
+- `is_error` is missing for 64,421 rows (15%).
+- Latency has a long tail (99th percentile 180 s, max 154,088,912 ms).
+
+## Leakage rules (decide before modelling)
+Only use what is known when the call is issued.
+- NOT allowed as inputs: `result_at`, `tool_internal_latency_ms`, `result_chars`, `is_error`, anything from `timing_events` after the call.
+- Allowed: tool name, input_chars, provider, model, token counts of the round, round_index, position in the session, hour of day from emitted_at.
+- Split by session (GroupKFold) so rows of one session never sit in both train and test. Also check a split by user.
+
+## Phases (stop after each one)
+1. EDA and preprocessing (Notebook 01) -> cleaned file.
+2. Modelling and evaluation (Notebook 02): Logistic Regression, Random Forest, Gradient Boosting (+ a majority-class baseline). Metrics: accuracy, macro F1, per-class precision/recall, confusion matrix.
+3. Apps: Streamlit `main.py` and FastAPI (space theme from branch `space-agent-theme` of project 1).
+4. Presentation: 8 to 10 slides, 10 minutes.
+5. README, tests, Git (one branch per member, at least 15 commits).
