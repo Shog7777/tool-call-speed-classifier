@@ -232,3 +232,12 @@ def test_streamlit_app_runs_and_predicts():
     assert not at.exception
     labels = [m.label for m in at.metric]
     assert "Predicted speed" in labels and "Confidence" in labels
+
+
+def test_readme_results_table_matches_saved_results():
+    readme = (ROOT / "README.md").read_text(encoding="utf8")
+    saved = pd.read_csv(ROOT / "Models" / "test_results.csv").set_index("Model")
+    for name, row in saved.iterrows():
+        line = next(line for line in readme.splitlines() if line.startswith(f"| {name} |"))
+        cells = [c.strip().strip("*") for c in line.strip("|").split("|")[1:]]
+        assert [float(c) for c in cells] == [round(row["Accuracy"], 3), round(row["Macro F1"], 3), round(row["Balanced accuracy"], 3)], name
