@@ -4,6 +4,7 @@ Run from the project root with:  streamlit run main.py
 """
 import json
 
+import altair as alt
 import joblib
 import numpy as np
 import pandas as pd
@@ -171,8 +172,14 @@ with tab_whatif:
         row.update({"last_done_latency_ms": ms, "median_last5_done_ms": ms})
         p = probabilities(models[selected], row)
         rows.append({"last finished call (ms)": ms, **{c: p[c] for c in CLASS_NAMES}})
-    curve = pd.DataFrame(rows).set_index("last finished call (ms)")
-    st.line_chart(curve)
+    curve = pd.DataFrame(rows).melt(id_vars="last finished call (ms)", var_name="class", value_name="probability")
+    chart = alt.Chart(curve).mark_line(strokeWidth=3).encode(
+        x=alt.X("last finished call (ms):Q", scale=alt.Scale(type="log"), title="How long the last finished call took (ms, log scale)"),
+        y=alt.Y("probability:Q", scale=alt.Scale(domain=[0, 1]), axis=alt.Axis(format="%"), title="Probability"),
+        color=alt.Color("class:N", scale=alt.Scale(domain=CLASS_NAMES, range=["#62D4FF", "#F5C451", "#FF6B5B"]), title="Predicted class"),
+        tooltip=["last finished call (ms)", "class", alt.Tooltip("probability:Q", format=".0%")],
+    ).properties(height=330)
+    st.altair_chart(chart, use_container_width=True)
     st.caption(f"{selected}, call #{example['id']} ({example['inputs']['tool_name']}). Horizontal axis: how long the last finished call took, 10 ms to 100 s. "
                "The last finished latency and the median of the last 5 are changed together. Note that this is a model answer, not a cause and effect proof.")
     ablation = csv("ablation_results.csv")
