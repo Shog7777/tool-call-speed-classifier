@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Latency Observatory</title>
+  <meta name="description" content="Predict whether an AI agent's tool call will be fast, medium or slow, before it runs.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23080d24' stroke='%23f5c451' stroke-width='2'/%3E%3Cellipse cx='16' cy='16' rx='15' ry='5' fill='none' stroke='%2362d4ff' stroke-width='1.5' transform='rotate(-20 16 16)'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23f5c451'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+  <div class="nebula" aria-hidden="true"></div>
+  <canvas id="sky" aria-hidden="true"></canvas>
+
+  <main class="page">
+    <header class="top">
+      <span class="brand">Latency Observatory</span>
+      <span class="top-note">How fast will an agent's tool call run?</span>
+    </header>
+
+    <section class="hero" aria-labelledby="headline">
+      <div class="hero-copy">
+        <h1 id="headline">Will this tool call be fast, medium or slow?</h1>
+        <p class="lead">AI coding agents such as Claude Code and Codex call tools all day. This page predicts the speed of a call <b>before it runs</b>, from real traces of the public SyFI TraceLab dataset. Pick a real call the models never saw, change what you like, and watch the planets.</p>
+
+        <div class="controls">
+          <label for="example">A real call from the held-out test sessions</label>
+          <div class="select-wrap"><select id="example"></select></div>
+          <p id="truth" class="hint">&nbsp;</p>
+        </div>
+
+        <fieldset class="models" aria-label="Model shown">
+          <legend>Model shown</legend>
+          <div id="model-chips" class="chips"></div>
+        </fieldset>
+
+        <div class="agents-strip">
+          <span class="agents-label">Built from traces of</span>
+          <ul class="agent-logos">
+            <li><span class="logo" style="--icon:url(https://cdn.jsdelivr.net/npm/simple-icons@13.21.0/icons/claude.svg)"></span>Claude Code</li>
+            <li><span class="logo" style="--icon:url(https://cdn.jsdelivr.net/npm/simple-icons@13.21.0/icons/openai.svg)"></span>Codex</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="system" role="img" aria-labelledby="sys-title sys-desc">
+        <h2 id="sys-title" class="sr-only">Predicted speed</h2>
+        <p id="sys-desc" class="sr-only">Three planets, one per speed class. The brightest and biggest is the predicted class.</p>
+        <div class="orbit">
+          <div class="planet fast" id="planet-fast"><span>fast</span><small>under 100 ms</small></div>
+          <div class="planet medium" id="planet-medium"><span>medium</span><small>100 ms to 1 s</small></div>
+          <div class="planet slow" id="planet-slow"><span>slow</span><small>over 1 s</small></div>
+        </div>
+        <div class="readout" aria-live="polite">
+          <div id="verdict" class="verdict">&hellip;</div>
+          <div id="confidence" class="confidence">&nbsp;</div>
+        </div>
+        <div id="notes" class="notes" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="h-inputs">
+      <h2 id="h-inputs">Change the call</h2>
+      <p class="hint">Everything here is known when the agent issues the call. Moving a control sends a new request.</p>
+      <div class="grid">
+        <label>Tool<select id="f-tool_name"></select></label>
+        <label>Previous tool in the session<select id="f-prev_tool_name"></select></label>
+        <label>Provider<select id="f-provider"></select></label>
+        <label>Model<select id="f-model"></select></label>
+        <label>Size of the tool input (characters)<input id="f-input_chars" type="number" min="0" step="1"></label>
+        <label>Calls issued together in this round<input id="f-calls_in_round" type="number" min="1" step="1"></label>
+      </div>
+      <h3>Recent speed: calls of this session that had already finished</h3>
+      <label class="check"><input id="f-none" type="checkbox"> No call of this session had finished yet</label>
+      <div class="grid">
+        <label>Last finished call: <output id="o-last"></output><input id="f-last_done_latency_ms" type="range" min="1" max="5" step="0.02"></label>
+        <label>Median of the last 5 finished: <output id="o-med"></output><input id="f-median_last5_done_ms" type="range" min="1" max="5" step="0.02"></label>
+        <label>Seconds since it finished<input id="f-secs_since_last_done" type="number" min="0" step="0.1"></label>
+        <label>Calls finished so far<input id="f-n_done_before" type="number" min="0" step="1"></label>
+      </div>
+      <details>
+        <summary>More inputs (position, tokens, time)</summary>
+        <div class="grid" id="more"></div>
+      </details>
+    </section>
+
+    <section class="panel" aria-labelledby="h-whatif">
+      <h2 id="h-whatif">Why recent speed matters</h2>
+      <p class="hint">Only the latency of the last finished call changes here (10 ms to 100 s, logarithmic axis). Everything else stays as above. The marked point is the value set above.</p>
+      <div class="chart-wrap"><svg id="whatif" viewBox="0 0 1000 320" role="img" aria-label="Probability of each speed class against the latency of the last finished call"></svg></div>
+      <p class="legend"><span class="dot fast"></span> fast <span class="dot medium"></span> medium <span class="dot slow"></span> slow</p>
+    </section>
+
+    <section class="panel" aria-labelledby="h-models">
+      <h2 id="h-models">All three models on this call</h2>
+      <div id="bars" class="bars"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="h-results">
+      <h2 id="h-results">How good are they?</h2>
+      <p id="results-text" class="hint"></p>
+      <div id="results" class="results"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="h-help">
+      <h2 id="h-help">What helps? Removing inputs one group at a time</h2>
+      <div id="ablation" class="results"></div>
+    </section>
+
+    <section class="panel limits" aria-labelledby="h-limits">
+      <h2 id="h-limits">Honest limits</h2>
+      <ul>
+        <li>The data is one set of recorded sessions from 43 people. Habits differ a lot between people.</li>
+        <li>The thresholds (100 ms and 1 s) are our choice. The middle class is the hardest to predict.</li>
+        <li>Some tools show fixed waits (about 5 s for <code>write_stdin</code>), so part of the speed is a built-in delay, not real work.</li>
+        <li>Zero latencies of the old <code>shell</code> tool were probably never measured.</li>
+        <li>An educational prototype. Not a scheduling or billing tool.</li>
+      </ul>
+    </section>
+
+    <footer class="foot">Data: SyFI TraceLab v0.0.1 (Apache-2.0). Models: scikit-learn. Made for a university regression-and-classification course.</footer>
+  </main>
+
+  <script src="/assets/stars.js"></script>
+  <script src="/assets/app.js"></script>
+</body>
+</html>

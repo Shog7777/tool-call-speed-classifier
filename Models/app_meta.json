@@ -1,0 +1,226 @@
+{
+ "features": [
+  "tool_name",
+  "prev_tool_name",
+  "provider",
+  "model",
+  "tool_index",
+  "calls_in_round",
+  "round_index",
+  "input_chars",
+  "input_tokens_total",
+  "prefix_tokens",
+  "newly_append_tokens",
+  "output_tokens",
+  "reasoning_tokens",
+  "cache_read_tokens",
+  "seconds_since_prev_call",
+  "hour",
+  "weekday",
+  "last_done_latency_ms",
+  "secs_since_last_done",
+  "median_last5_done_ms",
+  "n_done_before"
+ ],
+ "categorical": [
+  "tool_name",
+  "prev_tool_name",
+  "provider",
+  "model"
+ ],
+ "numeric": [
+  "tool_index",
+  "calls_in_round",
+  "round_index",
+  "input_chars",
+  "input_tokens_total",
+  "prefix_tokens",
+  "newly_append_tokens",
+  "output_tokens",
+  "reasoning_tokens",
+  "cache_read_tokens",
+  "seconds_since_prev_call",
+  "hour",
+  "weekday",
+  "last_done_latency_ms",
+  "secs_since_last_done",
+  "median_last5_done_ms",
+  "n_done_before"
+ ],
+ "tools": [
+  "exec_command",
+  "Bash",
+  "write_stdin",
+  "Read",
+  "apply_patch",
+  "Edit",
+  "shell_command",
+  "shell",
+  "TaskUpdate",
+  "Write",
+  "Grep",
+  "TaskCreate",
+  "WebFetch",
+  "update_plan",
+  "Glob",
+  "WebSearch",
+  "Agent",
+  "AskUserQuestion",
+  "Monitor",
+  "ToolSearch",
+  "TodoWrite",
+  "TaskOutput",
+  "ExitPlanMode",
+  "wait_agent",
+  "view_image"
+ ],
+ "providers": [
+  "claude",
+  "codex"
+ ],
+ "models": [
+  "gpt-5.5",
+  "claude-opus-4-7",
+  "gpt-5.4",
+  "gpt-5.3-codex",
+  "claude-haiku-4-5-20251001",
+  "claude-opus-4-6",
+  "claude-opus-4-8",
+  "claude-sonnet-4-6",
+  "gpt-5.2-codex",
+  "gpt-5-codex",
+  "gpt-5.3-codex-spark",
+  "gpt-5.1-codex-max",
+  "claude-sonnet-4-5-20250929",
+  "gpt-5",
+  "gpt-5.1-codex",
+  "gpt-5.2",
+  "gpt-5.1",
+  "claude-opus-4-5-20251101",
+  "gpt-5.4-mini",
+  "claude-opus-4-1-20250805"
+ ],
+ "ranges": {
+  "tool_index": {
+   "min": 0.0,
+   "p01": 0.0,
+   "median": 0.0,
+   "p99": 4.0,
+   "max": 28.0
+  },
+  "calls_in_round": {
+   "min": 1.0,
+   "p01": 1.0,
+   "median": 1.0,
+   "p99": 7.0,
+   "max": 29.0
+  },
+  "round_index": {
+   "min": 0.0,
+   "p01": 0.0,
+   "median": 139.0,
+   "p99": 4032.0,
+   "max": 5653.0
+  },
+  "input_chars": {
+   "min": 2.0,
+   "p01": 36.0,
+   "median": 171.0,
+   "p99": 6531.939999999944,
+   "max": 89234.0
+  },
+  "input_tokens_total": {
+   "min": 720.0,
+   "p01": 11690.06,
+   "median": 111881.0,
+   "p99": 728287.0599999973,
+   "max": 999844.0
+  },
+  "prefix_tokens": {
+   "min": 0.0,
+   "p01": 1920.0,
+   "median": 105856.0,
+   "p99": 721286.2999999975,
+   "max": 999219.0
+  },
+  "newly_append_tokens": {
+   "min": 1.0,
+   "p01": 99.0,
+   "median": 1021.0,
+   "p99": 130177.71999999974,
+   "max": 998199.0
+  },
+  "output_tokens": {
+   "min": 0.0,
+   "p01": 1.0,
+   "median": 259.0,
+   "p99": 4867.0,
+   "max": 43970.0
+  },
+  "reasoning_tokens": {
+   "min": 0.0,
+   "p01": 0.0,
+   "median": 0.0,
+   "p99": 1552.0,
+   "max": 25280.0
+  },
+  "cache_read_tokens": {
+   "min": 0.0,
+   "p01": 0.0,
+   "median": 0.0,
+   "p99": 721286.2999999975,
+   "max": 999219.0
+  },
+  "seconds_since_prev_call": {
+   "min": 0.0,
+   "p01": 0.0,
+   "median": 5.299,
+   "p99": 1055.61806,
+   "max": 2065867.607
+  },
+  "hour": {
+   "min": 0.0,
+   "p01": 0.0,
+   "median": 10.0,
+   "p99": 23.0,
+   "max": 23.0
+  },
+  "weekday": {
+   "min": 0.0,
+   "p01": 0.0,
+   "median": 3.0,
+   "p99": 6.0,
+   "max": 6.0
+  },
+  "last_done_latency_ms": {
+   "min": 0.0,
+   "p01": 0.0,
+   "median": 201.0,
+   "p99": 180003.0,
+   "max": 154088912.0
+  },
+  "secs_since_last_done": {
+   "min": 0.001,
+   "p01": 0.11638999999999988,
+   "median": 6.298,
+   "p99": 1755.6476199999995,
+   "max": 2065867.215
+  },
+  "median_last5_done_ms": {
+   "min": 0.0,
+   "p01": 0.0,
+   "median": 216.0,
+   "p99": 60013.0,
+   "max": 4299375.0
+  },
+  "n_done_before": {
+   "min": 0.0,
+   "p01": 0.0,
+   "median": 174.0,
+   "p99": 5815.979999999981,
+   "max": 8401.0
+  }
+ },
+ "test_calls": 103805,
+ "test_sessions": 743
+}

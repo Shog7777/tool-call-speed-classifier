@@ -155,3 +155,80 @@ def test_predictions_are_valid_for_every_tool_even_unseen_ones(models, split):
 def test_model_info_matches_the_code():
     info = json.loads((ROOT / "Models" / "model_info.json").read_text())
     assert info["features"] == FEATURES and info["classes"] == CLASS_NAMES
+
+
+# ------------------------------------------------------------------ apps
+@pytest.fixture(scope="module")
+def client():
+    from fastapi.testclient import TestClient
+
+    from webapp.server import app
+    with TestClient(app) as c:
+        yield c
+
+
+def test_api_meta_and_examples(client):
+    meta = client.get("/api/meta").json()
+    assert meta["classes"] == CLASS_NAMES and len(meta["models"]) == 3
+    assert {"test", "unseen_users", "time_split", "ablation"} <= set(meta["results"])
+    examples = client.get("/api/examples").json()
+    assert len(examples) == 300 and {e["true_class"] for e in examples} == set(CLASS_NAMES)
+
+
+def test_api_predict_matches_the_saved_model(client, models):
+    example = client.get("/api/examples").json()[3]
+    body = client.post("/api/predict", json={"inputs": example["inputs"]}).json()
+    row = pd.DataFrame([example["inputs"]], columns=FEATURES)
+    for name, model in models.items():
+        expected = dict(zip(model.classes_, model.predict_proba(row)[0]))
+        for cls in CLASS_NAMES:
+            assert body["probabilities"][name][cls] == pytest.approx(expected[cls], abs=1e-9)
+        assert sum(body["probabilities"][name].values()) == pytest.approx(1.0)
+
+
+def test_api_accepts_every_example_including_first_calls_of_a_session(client):
+    examples = client.get("/api/examples").json()
+    assert any(e["inputs"]["last_done_latency_ms"] is None for e in examples)
+    for example in examples:
+        assert client.post("/api/predict", json={"inputs": example["inputs"]}).status_code == 200
+
+
+def test_api_rejects_bad_input(client):
+    inputs = dict(client.get("/api/examples").json()[0]["inputs"])
+    missing = {k: v for k, v in inputs.items() if k != "tool_name"}
+    assert client.post("/api/predict", json={"inputs": missing}).status_code == 422
+    assert client.post("/api/predict", json={"inputs": {**inputs, "input_chars": -5}}).status_code == 422
+    assert client.post("/api/predict", content=json.dumps({"inputs": {**inputs, "input_chars": float("nan")}}),
+                       headers={"content-type": "application/json"}).status_code == 422
+    assert client.post("/api/predict", json={"inputs": {**inputs, "tool_name": ""}}).status_code == 422
+    assert client.post("/api/whatif", json={"inputs": inputs, "model": "nope"}).status_code == 422
+
+
+def test_api_flags_unusual_values_and_rare_names(client):
+    inputs = dict(client.get("/api/examples").json()[0]["inputs"])
+    body = client.post("/api/predict", json={"inputs": {**inputs, "input_chars": 10**9, "tool_name": "mystery_tool"}}).json()
+    assert "input_chars" in body["outside_training_range"] and "tool_name" in body["rare_names"]
+
+
+def test_whatif_returns_a_probability_curve(client):
+    inputs = client.get("/api/examples").json()[0]["inputs"]
+    curve = client.post("/api/whatif", json={"inputs": inputs, "model": "Gradient Boosting"}).json()
+    assert len(curve["latency_ms"]) == 30 and curve["latency_ms"][0] == pytest.approx(10) and curve["latency_ms"][-1] == pytest.approx(100000)
+    totals = np.sum([curve["probabilities"][c] for c in CLASS_NAMES], axis=0)
+    assert np.allclose(totals, 1.0)
+
+
+def test_pages_are_served(client):
+    assert client.get("/").status_code == 200
+    for name in ("style.css", "app.js", "stars.js"):
+        assert client.get(f"/assets/{name}").status_code == 200
+
+
+def test_streamlit_app_runs_and_predicts():
+    from streamlit.testing.v1 import AppTest
+    at = AppTest.from_file(str(ROOT / "main.py"), default_timeout=120).run()
+    assert not at.exception
+    at.button[0].click().run()
+    assert not at.exception
+    labels = [m.label for m in at.metric]
+    assert "Predicted speed" in labels and "Confidence" in labels
