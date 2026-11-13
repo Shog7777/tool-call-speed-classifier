@@ -10,7 +10,7 @@ call is made: which tool, how big the input is, which provider and model, how lo
 - SyFI TraceLab, release **v0.0.1**, `syfi_coding_trace.duckdb` (95 MB), repository uw-syfi/TraceLab, licence **Apache-2.0**.
 - SHA-256 verified against the release notes (97715265...f15619).
 - Tables: `rounds` 357,161 | `tool_calls` 432,510 | `timing_events` 1,496,416.
-- 4,265 sessions, 43 pseudonymous users. Providers: Claude 140,338 rounds, Codex 216,823 rounds.
+- 4,265 sessions in `rounds`; 3,713 sessions keep at least one tool call after cleaning. 43 pseudonymous users. Providers: Claude 140,338 rounds, Codex 216,823 rounds.
 - The raw .duckdb is not committed (too large). Download command is in the README.
 
 ## Target (decided with the student)
