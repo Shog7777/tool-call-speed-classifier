@@ -23,7 +23,7 @@ def latency_class(ms):
 
 def connect(path=DB_PATH):
     """Open the TraceLab DuckDB file read-only."""
-    import duckdb     # only Notebook 01 needs it, so the apps and the tests do not have to install it
+    import duckdb  # only Notebook 01 needs it, so the apps and the tests do not have to install it
 
     return duckdb.connect(str(path), read_only=True)
 
