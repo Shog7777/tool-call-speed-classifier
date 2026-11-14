@@ -43,6 +43,8 @@ def main():
         "ranges": {c: {"min": float(train[c].min()), "p01": float(train[c].quantile(0.01)), "median": float(train[c].median()),
                        "p99": float(train[c].quantile(0.99)), "max": float(train[c].max())} for c in NUMERIC},
         "test_calls": int(len(test)), "test_sessions": int(test["session_id"].nunique()),
+        "facts": {"raw_calls": 432510, "clean_calls": int(len(df)), "users": int(df["user"].nunique()), "sessions": int(df["session_id"].nunique()),
+                  "tools": int(df["tool_name"].nunique()), "inputs": len(FEATURES)},
     }
     (MODELS / "app_meta.json").write_text(json.dumps(meta, indent=1), encoding="utf8")
     print("examples:", len(examples), "| tools:", len(meta["tools"]), "| models:", len(meta["models"]))

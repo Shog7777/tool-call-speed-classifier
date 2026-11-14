@@ -241,3 +241,36 @@ def test_readme_results_table_matches_saved_results():
         line = next(line for line in readme.splitlines() if line.startswith(f"| {name} |"))
         cells = [c.strip().strip("*") for c in line.strip("|").split("|")[1:]]
         assert [float(c) for c in cells] == [round(row["Accuracy"], 3), round(row["Macro F1"], 3), round(row["Balanced accuracy"], 3)], name
+
+
+def test_agent_tools_list_and_call(client):
+    schemas = client.get("/api/agent/tools").json()
+    assert {s["name"] for s in schemas} == {"list_examples", "predict_tool_speed", "scheduling_advice", "compare_models"}
+    body = client.post("/api/agent/call", json={"name": "predict_tool_speed", "arguments": {"example_id": 3}}).json()["result"]
+    assert body["predicted_class"] in CLASS_NAMES and sum(body["probabilities"].values()) == pytest.approx(1.0, abs=1e-3)
+    assert set(body["all_models"]) == {"Logistic Regression", "Random Forest", "Gradient Boosting"}
+    advice = client.post("/api/agent/call", json={"name": "scheduling_advice", "arguments": {"example_id": 3}}).json()["result"]
+    assert advice["advice"] and "times in 10" in advice["caution"]
+    compare = client.post("/api/agent/call", json={"name": "compare_models", "arguments": {}}).json()["result"]
+    assert compare["test_sessions"] == 743 and len(compare["results"]) == 5
+
+
+def test_agent_tools_reject_bad_calls(client):
+    for body in ({"name": "predict_tool_speed", "arguments": {"example_id": 9999}}, {"name": "nope", "arguments": {}},
+                 {"name": "predict_tool_speed", "arguments": {"bad": 1}}, {"name": "predict_tool_speed", "arguments": {"example_id": 1, "model": "x"}}):
+        assert "error" in client.post("/api/agent/call", json=body).json()["result"], body
+
+
+def test_meta_facts_match_the_cleaned_data(client, clean):
+    facts = client.get("/api/meta").json()["facts"]
+    assert facts["clean_calls"] == len(clean) and facts["users"] == clean["user"].nunique() and facts["sessions"] == clean["session_id"].nunique()
+
+
+def test_mcp_server_exposes_the_four_tools():
+    import asyncio
+
+    from webapp.mcp_server import mcp
+    tools = asyncio.run(mcp.list_tools())
+    assert {t.name for t in tools} == {"list_examples", "predict_tool_speed", "scheduling_advice", "compare_models"}
+    result = asyncio.run(mcp.call_tool("scheduling_advice", {"example_id": 3}))
+    assert "advice" in result.content[0].text

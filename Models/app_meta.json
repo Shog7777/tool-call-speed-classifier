@@ -222,5 +222,13 @@
   }
  },
  "test_calls": 103805,
- "test_sessions": 743
+ "test_sessions": 743,
+ "facts": {
+  "raw_calls": 432510,
+  "clean_calls": 418508,
+  "users": 43,
+  "sessions": 3713,
+  "tools": 84,
+  "inputs": 21
+ }
 }
