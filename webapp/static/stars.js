@@ -323,6 +323,7 @@
   /* ---------- gold ringed planet (drawn once) ---------- */
   function drawPlanet() {
     const pc = document.getElementById("planet");
+    if (!pc) return;                                              // the ringed planet was removed from the page
     const pctx = pc.getContext("2d");
     const size = Math.min(Math.max(window.innerWidth * 0.5, 360), 700);
     const d = Math.min(window.devicePixelRatio || 1, 2);
