@@ -113,6 +113,31 @@
       (trueClass ? ` What really happened was ${trueClass}.` : "");
   }
 
+  /* ---------- the agent session behind the call ---------- */
+  const classOf = (ms) => (ms < 100 ? "fast" : ms <= 1000 ? "medium" : "slow");
+  function traceNode(b, small, cls) { const n = el("div", "node" + (cls ? " " + cls : "")); n.appendChild(el("b", null, b)); n.appendChild(el("span", null, small)); return n; }
+  function renderTrace(inputs, p) {
+    const claude = inputs.provider === "claude";
+    $("provider-logo").style.setProperty("--icon", `url(https://cdn.jsdelivr.net/npm/simple-icons@13.21.0/icons/${claude ? "claude" : "openai"}.svg)`);
+    const title = $("call-title"); title.textContent = "tool_call: " + inputs.tool_name;
+    title.appendChild(el("small", null, `${claude ? "Claude Code" : "Codex"} · ${inputs.model} · round ${Math.round(inputs.round_index)} of the session`));
+    const t = $("trace"); t.textContent = "";
+    const link = (text) => t.appendChild(el("span", "link", text));
+    if (inputs.last_done_latency_ms == null) {
+      t.appendChild(traceNode("session start", "no call has finished yet"));
+    } else {
+      t.appendChild(traceNode(inputs.prev_tool_name === "none" ? "session start" : inputs.prev_tool_name, "previous tool"));
+      link("→");
+      t.appendChild(traceNode(fmtMs(inputs.last_done_latency_ms), "last finished call", classOf(inputs.last_done_latency_ms)));
+      t.appendChild(traceNode(fmtMs(inputs.median_last5_done_ms), "median of last 5", classOf(inputs.median_last5_done_ms)));
+    }
+    link("→");
+    t.appendChild(traceNode(inputs.tool_name, "this call, issued now", "now"));
+    link("→");
+    const best = top(p);
+    t.appendChild(traceNode(best, `predicted, ${pct(p[best])} sure`, "answer " + best));
+  }
+
   /* ---------- model bars ---------- */
   function renderBars(all) {
     const box = $("bars"); box.textContent = "";
@@ -276,6 +301,7 @@
       renderRing(res.probabilities[state.model], edited ? null : ex.true_class, ex.true_latency_ms);
       renderMoons(res.probabilities[state.model], edited ? null : ex.true_class);
       renderBars(res.probabilities);
+      renderTrace(inputs, res.probabilities[state.model]);
       const notes = [];
       if (res.rare_names.length) notes.push("A rare tool name is grouped with the other rare ones.");
       if (res.outside_training_range.length) notes.push("Outside the range seen in training: " + res.outside_training_range.map(friendly).join(", ") + ".");
