@@ -34,9 +34,9 @@ It is a **classification** project, a companion to the NASA turbofan regression 
 ├── Models/                  # three saved pipelines + all result tables (CSV) + app files
 ├── Images/                  # plots saved by the notebooks
 ├── Presentation/            # 10-slide PowerPoint
-├── webapp/                  # FastAPI app (server.py, static/ page)
+├── webapp/                  # FastAPI app (server.py, static/ page), agent_tools.py, mcp_server.py
 ├── main.py                  # Streamlit app
-├── tests/                   # 22 automated checks
+├── tests/                   # 26 automated checks
 ├── DECISIONS.md             # every decision with its evidence
 ├── requirements.txt, requirements-dev.txt, ruff.toml
 └── README.md
@@ -98,11 +98,21 @@ Open the local URL shown in the terminal (usually http://localhost:8501). Pick a
 
 ## Run the FastAPI web app (bonus)
 
+**Live version:** https://tool-call-speed-classifier.vercel.app (hosted on Vercel from the `vercel` branch, which has a slim `requirements.txt` and an `api/index.py` entry point; `main` is the full project).
+
 ```bash
 python -m uvicorn webapp.server:app
 ```
 
-Open http://127.0.0.1:8000. Three planets show the predicted class, controls change the call and re-predict, and charts show the effect of recent speed and the model results. API endpoints: `GET /api/meta`, `GET /api/examples`, `POST /api/predict`, `POST /api/whatif`.
+Open http://127.0.0.1:8000. A golden night sky (stars, comets, a ringed planet, words like LLM and MCP drifting by, and the Claude and Codex logos as stars and orbiting moons). The ring around the answer is split in three arcs for fast, medium and slow; eight moon phases show where the call sits between fast and slow; controls change the call and re-predict; charts show the effect of recent speed and the model results.
+
+**API endpoints:** `GET /api/meta`, `GET /api/examples`, `POST /api/predict`, `POST /api/whatif`, `GET /api/agent/tools`, `POST /api/agent/call`.
+
+**AI-agent tools (MCP).** The models are also wrapped as tools an LLM agent can call: `list_examples`, `predict_tool_speed`, `scheduling_advice` (run in the foreground or in the background) and `compare_models`. The page has a demo agent (real tool calls, templated wording because no LLM runs in the page). To use them from a real agent:
+
+```bash
+claude mcp add tool-speed -- python -m webapp.mcp_server
+```
 
 ## Run the tests
 
@@ -112,7 +122,7 @@ python -m pytest -q
 python -m ruff check .
 ```
 
-The 22 tests check the helper functions (class limits, the recent-speed features), the cleaned data, that no input is a column known only after the call, that the saved models and results can be recomputed exactly, the README results table, every API endpoint and the Streamlit app.
+The 26 tests check the helper functions (class limits, the recent-speed features), the cleaned data, that no input is a column known only after the call, that the saved models and results can be recomputed exactly, the README results table, every API endpoint, the agent tools, the MCP server and the Streamlit app.
 
 ## Work summary
 

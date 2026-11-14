@@ -17,17 +17,17 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, field_validator
 
 from Helper.helper import CATEGORICAL, CLASS_NAMES, FEATURES, NUMERIC, RECENT_SPEED
-from webapp.data import load_state
+from webapp import agent_tools
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 OPTIONAL = {"last_done_latency_ms", "secs_since_last_done", "median_last5_done_ms", "seconds_since_prev_call"}   # empty for the first calls of a session
-state = {}
+state = agent_tools.state          # the same dictionary the agent tools use
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Load the saved pipelines and the example calls once at start-up."""
-    state.update(load_state())
+    agent_tools.get_state()
     yield
     state.clear()
 
@@ -87,7 +87,7 @@ def meta():
     m = state["meta"]
     return {"classes": CLASS_NAMES, "models": list(state["models"]), "tools": m["tools"], "providers": m["providers"],
             "model_names": m["models"], "ranges": m["ranges"], "features": FEATURES, "recent_speed": RECENT_SPEED,
-            "test_calls": m["test_calls"], "test_sessions": m["test_sessions"], "results": state["results"]}
+            "test_calls": m["test_calls"], "test_sessions": m["test_sessions"], "facts": m["facts"], "results": state["results"]}
 
 
 @app.get("/api/examples")
@@ -138,6 +138,23 @@ def whatif(request: CallInputs):
     order = list(model.classes_)
     return {"model": model_name, "latency_ms": [float(v) for v in grid],
             "probabilities": {c: [float(v) for v in proba[:, order.index(c)]] for c in CLASS_NAMES}}
+
+
+class ToolCall(BaseModel):
+    name: str
+    arguments: dict = {}
+
+
+@app.get("/api/agent/tools")
+def agent_tools_list():
+    """Tool definitions (JSON Schema) that an LLM agent can call."""
+    return agent_tools.TOOL_SCHEMAS
+
+
+@app.post("/api/agent/call")
+def agent_call(call: ToolCall):
+    """Run one tool the way an agent's tool runner would."""
+    return {"tool": call.name, "arguments": call.arguments, "result": agent_tools.call_tool(call.name, call.arguments)}
 
 
 app.mount("/assets", StaticFiles(directory=STATIC_DIR), name="assets")
