@@ -171,10 +171,23 @@
   /* ---------- AI vocabulary drifting through the sky ---------- */
   const WORDS = ["Claude", "Codex", "Agent", "LLM", "MCP", "Latency", "Trace", "Tool call", "Session", "Tokens",
                  "GPT", "Prompt", "Context", "Agent", "LLM", "MCP", "Latency"];
+  const TOOLS = ["exec_command", "Bash", "Read", "write_stdin", "apply_patch", "Edit", "Grep", "tool_call()", "{ }", "</>",
+                 "latency_ms", "fast", "medium", "slow", "$ run", "> ok"];
   let wordStars = [];
   function buildWords() {
     wordStars = [];
     const count = Math.max(8, Math.min(WORDS.length * 2, Math.round((w * h) / 70000)));
+    const monoCount = Math.max(10, Math.min(TOOLS.length * 2, Math.round((w * h) / 55000)));
+    for (let i = 0; i < monoCount; i++) {
+      wordStars.push({
+        text: TOOLS[i % TOOLS.length], mono: true,
+        x: Math.random() * w, y: Math.random() * h,
+        size: 12 + Math.random() * 6,
+        phase: Math.random() * TAU, speed: 0.3 + Math.random() * 0.6,
+        drift: 0.02 + Math.random() * 0.03,
+        base: 0.34,
+      });
+    }
     for (let i = 0; i < count; i++) {
       const big = Math.random() < 0.28;
       wordStars.push({
@@ -196,7 +209,8 @@
         if (m.y > h + 30) m.y = -30;
       }
       const tw = reduce ? 1 : 0.65 + 0.35 * Math.sin(t * m.speed + m.phase);
-      ctx.font = `italic 500 ${m.size}px "Cormorant Garamond", Georgia, serif`;
+      ctx.font = m.mono ? `500 ${m.size}px "Cascadia Code", Consolas, ui-monospace, monospace`
+                        : `italic 500 ${m.size}px "Cormorant Garamond", Georgia, serif`;
       ctx.globalAlpha = m.base * tw;
       ctx.shadowColor = "rgba(255,214,110,0.85)";
       ctx.shadowBlur = 10;

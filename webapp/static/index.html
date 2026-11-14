@@ -18,7 +18,7 @@
 
   <main class="page">
     <header class="top">
-      <span class="brand">Latency Observatory</span>
+      <span class="brand"><span class="brand-mark" aria-hidden="true">&gt;_</span> Latency Observatory</span>
       <span class="top-note">Tool-call speed predictions your AI agent can call</span>
     </header>
 
@@ -33,6 +33,11 @@
             <select id="example" aria-describedby="example-hint"></select>
           </div>
           <p id="example-hint" class="hint">&nbsp;</p>
+        </div>
+
+        <div class="call-card" aria-live="polite">
+          <div class="call-head"><span id="provider-logo" class="logo big" aria-hidden="true"></span><span id="call-title" class="call-title"></span></div>
+          <div id="trace" class="trace" aria-label="What happened in this agent session just before the call"></div>
         </div>
 
         <fieldset class="models" aria-label="Model shown in the ring">
@@ -77,6 +82,7 @@
     </section>
 
     <section class="panel phases" aria-labelledby="h-phase">
+      <p class="tag">$ agent trace --where</p>
       <h2 id="h-phase">Where this call sits between fast and slow</h2>
       <p id="phase-text" class="phase-text"></p>
       <div id="moons" class="moons"></div>
@@ -84,6 +90,7 @@
     </section>
 
     <section class="panel" aria-labelledby="h-inputs">
+      <p class="tag">$ tool_call --edit</p>
       <details>
         <summary id="h-inputs">Change the call</summary>
         <p class="hint">Everything here is known when the agent issues the call. Moving a control sends a new request.</p>
@@ -109,6 +116,7 @@
     </section>
 
     <section class="panel" aria-labelledby="h-whatif">
+      <p class="tag">$ whatif --last-latency</p>
       <h2 id="h-whatif">Why recent speed matters</h2>
       <p class="hint">Only the latency of the last finished call changes here, from 10 ms to 100 s on a logarithmic axis. Everything else stays as set above. The dashed line marks the value set above.</p>
       <div class="chart-wrap"><svg id="whatif" viewBox="0 0 1000 340" role="img" aria-label="Probability of each speed class against the latency of the last finished call"></svg></div>
@@ -116,35 +124,41 @@
     </section>
 
     <section class="panel" aria-labelledby="h-models">
+      <p class="tag">$ models --compare-on-this-call</p>
       <h2 id="h-models">All three models on this call</h2>
       <div id="bars" class="bars"></div>
       <p class="legend"><span class="key-dot fast"></span> fast <span class="key-dot medium"></span> medium <span class="key-dot slow"></span> slow</p>
     </section>
 
     <section class="panel" aria-labelledby="h-results">
+      <p class="tag">$ eval --held-out --never-seen</p>
       <h2 id="h-results">How good are they?</h2>
       <p id="results-text" class="hint"></p>
       <div id="results" class="importance"></div>
     </section>
 
     <section class="panel" aria-labelledby="h-help">
+      <p class="tag">$ ablate --drop-inputs</p>
       <h2 id="h-help">What helps most?</h2>
       <p class="hint">Each row removes one group of inputs and measures again (macro F1 on held-out sessions). The recent-speed inputs are the biggest block.</p>
       <div id="ablation" class="importance"></div>
     </section>
 
     <section class="panel" aria-labelledby="h-signals">
+      <p class="tag">$ explain --permutation</p>
       <h2 id="h-signals">What the best model relies on</h2>
       <p class="hint">Permutation importance: how much the score drops when one input is shuffled. Inputs that carry similar information share credit.</p>
       <div id="importance" class="importance"></div>
     </section>
 
     <section class="panel" aria-labelledby="h-facts">
+      <p class="tag">$ trace --stats</p>
       <h2 id="h-facts">The data behind it</h2>
       <dl id="facts" class="facts"></dl>
     </section>
 
     <section class="panel agent" aria-labelledby="h-agent">
+      <p class="tag">$ mcp connect tool-speed</p>
       <h2 id="h-agent">Let an AI agent run it</h2>
       <p class="hint agent-intro">The trained models are wrapped as tools. An LLM agent decides when to call them, reads the result and tells you in plain language whether to wait or run the command in the background. Any agent that supports tools, such as Claude Code or Codex, can use them through MCP, or any function-calling API through the JSON definitions below.</p>
 
@@ -186,6 +200,7 @@ args = ["-m", "webapp.mcp_server"]</code></pre>
     </section>
 
     <section class="panel limits" aria-labelledby="h-limits">
+      <p class="tag">$ caveats --honest</p>
       <h2 id="h-limits">Honest limits</h2>
       <ul>
         <li>One set of recorded sessions from 43 people; habits differ a lot, so the score is lower for people the model has never seen.</li>
