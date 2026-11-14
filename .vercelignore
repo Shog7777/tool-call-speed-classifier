@@ -1,0 +1,11 @@
+.venv/
+Notebooks/
+Presentation/
+Images/
+tests/
+Data/
+README.md
+DECISIONS.md
+requirements-dev.txt
+main.py
+.streamlit/
