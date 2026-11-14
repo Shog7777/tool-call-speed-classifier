@@ -98,6 +98,8 @@ Open the local URL shown in the terminal (usually http://localhost:8501). Pick a
 
 ## Run the FastAPI web app (bonus)
 
+**Live version:** https://tool-call-speed-classifier.vercel.app (hosted on Vercel from the `vercel` branch, which has a slim `requirements.txt` and an `api/index.py` entry point; `main` is the full project).
+
 ```bash
 python -m uvicorn webapp.server:app
 ```
