@@ -36,13 +36,13 @@
       ctx.fillStyle = s.c;
       ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.2832); ctx.fill();
     }
-    ctx.font = "500 12px 'Space Grotesk', sans-serif";
+    ctx.font = "500 12px 'Exo 2', sans-serif";
     for (var k = 0; k < words.length; k++) {
       var w = words[k];
       if (!reduced) { w.x += w.v; if (w.x > W + 120) { w.x = -140; w.y = Math.random() * H; } }
       ctx.globalAlpha = w.a;
       ctx.fillStyle = w.c;
-      ctx.font = "500 " + w.size + "px 'Space Grotesk', sans-serif";
+      ctx.font = "500 " + w.size + "px 'Exo 2', sans-serif";
       ctx.fillText(w.t, w.x, w.y);
     }
     ctx.globalAlpha = 1;

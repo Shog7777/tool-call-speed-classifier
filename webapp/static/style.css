@@ -37,11 +37,11 @@ body {
 
 .page { position: relative; z-index: 2; max-width: 1120px; margin: 0 auto; padding: 0 16px 56px; }
 .top { display: flex; justify-content: space-between; align-items: baseline; padding: 22px 0; flex-wrap: wrap; gap: 8px; }
-.brand { font: 700 1.15rem "Space Grotesk", sans-serif; letter-spacing: 0.04em; color: var(--gold); }
+.brand { font: 700 1.15rem "Exo 2", sans-serif; letter-spacing: 0.04em; color: var(--gold); }
 .top-note { color: var(--muted); font-size: 0.92rem; }
 
-h1, h2, h3 { font-family: "Space Grotesk", sans-serif; line-height: 1.15; margin: 0; }
-h1 { font-size: clamp(2rem, 4.6vw, 3.3rem); font-weight: 700; max-width: 14em; }
+h1, h2, h3 { font-family: "Exo 2", sans-serif; line-height: 1.15; margin: 0; }
+h1 { font-size: 3.4rem; font-weight: 700; max-width: 14em; }
 h2 { font-size: 1.45rem; font-weight: 700; margin-bottom: 8px; }
 h3 { font-size: 1.05rem; font-weight: 500; margin: 20px 0 8px; color: var(--muted); }
 .lead { color: var(--muted); max-width: 36em; margin: 16px 0 22px; }
@@ -75,13 +75,13 @@ legend { color: var(--muted); font-size: 0.9rem; padding: 0; margin-bottom: 6px;
 
 /* the three planets */
 .system { text-align: center; }
-.orbit { display: flex; align-items: flex-end; justify-content: center; gap: clamp(8px, 3vw, 28px); min-height: 230px; }
+.orbit { display: grid; grid-template-columns: repeat(3, 1fr); align-items: end; gap: 8px; min-height: 230px; }
 .planet {
-  --size: 80px; --glow: 0.25;
-  width: var(--size); height: var(--size); border-radius: 50%;
+  --s: 0.6; --glow: 0.25;
+  width: 150px; height: 150px; border-radius: 50%; margin: 0 auto; transform: scale(var(--s)); transform-origin: 50% 100%;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
-  color: #0a0f26; font: 700 0.95rem "Space Grotesk", sans-serif;
-  transition: width 0.5s ease, height 0.5s ease, box-shadow 0.5s ease, filter 0.5s ease, transform 0.5s ease;
+  color: #0a0f26; font: 700 0.95rem "Exo 2", sans-serif;
+  transition: transform 0.5s ease, box-shadow 0.5s ease, filter 0.5s ease;
   box-shadow: 0 0 calc(60px * var(--glow)) calc(14px * var(--glow)) var(--tint);
   filter: saturate(calc(0.45 + var(--glow)));
 }
@@ -89,9 +89,9 @@ legend { color: var(--muted); font-size: 0.9rem; padding: 0; margin-bottom: 6px;
 .planet.fast { --tint: var(--fast); background: radial-gradient(circle at 32% 28%, #e8fbff, var(--fast) 55%, #2e87ad); }
 .planet.medium { --tint: var(--medium); background: radial-gradient(circle at 32% 28%, #fff5d0, var(--medium) 55%, #b98a14); }
 .planet.slow { --tint: var(--slow); background: radial-gradient(circle at 32% 28%, #ffe0db, var(--slow) 55%, #a93a2d); }
-.planet.top { transform: translateY(-8px); }
+.planet.top { box-shadow: 0 0 60px 18px var(--tint); }
 .readout { margin-top: 14px; }
-.verdict { font: 700 2.6rem "Space Grotesk", sans-serif; text-transform: uppercase; letter-spacing: 0.04em; }
+.verdict { font: 700 2.6rem "Exo 2", sans-serif; text-transform: uppercase; letter-spacing: 0.04em; }
 .verdict.fast { color: var(--fast); } .verdict.medium { color: var(--medium); } .verdict.slow { color: var(--slow); }
 .confidence { color: var(--muted); }
 .notes { margin-top: 8px; font-size: 0.88rem; color: var(--gold); min-height: 1.4em; }
@@ -116,7 +116,7 @@ details .grid { margin-top: 12px; }
 .bar-row .name { display: flex; justify-content: space-between; font-size: 0.95rem; margin-bottom: 6px; }
 .bar-row .name b { font-weight: 600; }
 .stack { display: flex; height: 14px; border-radius: 7px; overflow: hidden; background: rgba(255, 255, 255, 0.06); }
-.stack span { display: block; height: 100%; transition: width 0.4s ease; }
+.stack span { display: block; height: 100%; }
 .stack .fast { background: var(--fast); } .stack .medium { background: var(--medium); } .stack .slow { background: var(--slow); }
 
 .results { display: grid; gap: 10px; }
@@ -134,6 +134,7 @@ code { background: rgba(255, 255, 255, 0.08); padding: 1px 6px; border-radius: 5
 
 @media (max-width: 860px) {
   .hero { grid-template-columns: 1fr; }
+  h1 { font-size: 2.3rem; }
   .res-row { grid-template-columns: 1fr 64px; }
   .res-row .track { grid-column: 1 / -1; order: 3; }
 }

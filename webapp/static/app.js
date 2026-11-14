@@ -76,8 +76,8 @@
   function drawPlanets(p, top) {
     CLASSES.forEach(function (c) {
       var planet = $("planet-" + c), v = p[c];
-      var size = 64 + v * 130;
-      planet.style.setProperty("--size", size + "px");
+      var scale = (64 + v * 130) / 150;
+      planet.style.setProperty("--s", scale.toFixed(3));
       planet.style.setProperty("--glow", (0.15 + v * 1.1).toFixed(2));
       planet.classList.toggle("top", c === top);
       planet.setAttribute("title", c + ": " + pct(v));
