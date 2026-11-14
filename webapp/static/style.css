@@ -94,7 +94,7 @@ body {
 
 h1 {
   margin: 0 0 1rem;
-  font: 500 clamp(2.4rem, 5vw, 3.9rem)/1.04 var(--display);
+  font: 500 3.9rem/1.04 var(--display);
   letter-spacing: -0.01em;
   color: #fff;
   text-wrap: balance;
@@ -427,3 +427,4 @@ h3.sub { font-weight: 500; }
 @media (max-width: 760px) { .importance .imp-row { grid-template-columns: 1fr 3.5rem; } .importance .imp-row .imp-track { grid-column: 1 / -1; grid-row: 2; } }
 .bar-row { grid-template-columns: 9.5rem 1fr 7.5rem; }
 @media (max-width: 560px) { .bar-row { grid-template-columns: 1fr 6.5rem; } }
+@media (max-width: 860px) { h1 { font-size: 2.6rem; } }
