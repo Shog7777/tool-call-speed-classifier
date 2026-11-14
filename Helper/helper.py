@@ -1,7 +1,6 @@
 """Shared helpers for the tool-call speed classifier (used by the notebooks and the apps)."""
 from pathlib import Path
 
-import duckdb
 import pandas as pd
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -24,6 +23,8 @@ def latency_class(ms):
 
 def connect(path=DB_PATH):
     """Open the TraceLab DuckDB file read-only."""
+    import duckdb     # only Notebook 01 needs it, so the apps and the tests do not have to install it
+
     return duckdb.connect(str(path), read_only=True)
 
 
